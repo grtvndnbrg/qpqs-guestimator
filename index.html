@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Qp/Qs Guestimator &mdash; Van Leeuwen &amp; Van den Berg</title>
+
+<!-- GoatCounter Analytics (privacy-first, free) -->
+<script data-goatcounter="https://grtvndnbrg.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+html,body { height:100%; background:#020810; color:white; font-family:system-ui,-apple-system,sans-serif; }
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+input[type=number] { -moz-appearance:textfield; }
+input[type=range] { -webkit-appearance:none; appearance:none; background:transparent; cursor:pointer; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:white; border:2px solid #334155; margin-top:-5px; }
+input[type=range]::-webkit-slider-runnable-track { height:6px; border-radius:3px; background:#1e293b; }
+input[type=range]::-moz-range-thumb { width:16px; height:16px; border-radius:50%; background:white; border:2px solid #334155; }
+button { cursor:pointer; }
+* { -webkit-tap-highlight-color:transparent; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect } = React;
+const LOGO = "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";
+const VERSION = "1.0.0";
+const EMAIL = "g.vandenberg.1@erasmusmc.nl";
+const GITHUB = "https://github.com/grtvndnbrg/qpqs-guestimator";
+const clamp = (v,mn,mx) => Math.min(Math.max(v,mn),mx);
+
+// ─── ZONES ────────────────────────────────────────────────────────────────────
+const zones = [
+  { max:0.7,  color:"#38bdf8", bg:"#0c1f30", label:"Pulmonary under-circulation",  advice:"Insufficient pulmonary flow. Rule out shunt obstruction. Consider reducing SVR (milrinone), increase FiO2." },
+  { max:0.8,  color:"#7dd3fc", bg:"#0d2030", label:"Mildly reduced",                advice:"Borderline. Monitor closely, optimise variables." },
+  { max:1.0,  color:"#86efac", bg:"#0a2015", label:"Low-normal",                    advice:"Acceptable but suboptimal. Aim for 1.0-1.5 for best systemic DO2." },
+  { max:1.5,  color:"#4ade80", bg:"#0a2318", label:"Balanced ✓",               advice:"Optimal zone (Photiadis 2006). Lowest lactate ~2.4 mmol/L. Maintain current management." },
+  { max:2.0,  color:"#facc15", bg:"#1e1a05", label:"Mildly elevated",               advice:"Consider reducing FiO2, adding FiCO2 or sub-ambient O2. Rule out aortic obstruction." },
+  { max:3.0,  color:"#fb923c", bg:"#231408", label:"Pulmonary over-circulation",    advice:"Hypercapnia therapy. Lower FiO2. Increase sedation. Echo: large shunt or CoA?" },
+  { max:1e9,  color:"#f87171", bg:"#230a0a", label:"Severe over-circulation",       advice:"Critical: aggressive hypercapnia, FiO2 low, urgent echo, consider intervention." },
+];
+const getZone = r => (!r||isNaN(r)||!isFinite(r)) ? null : zones.find(z=>r<z.max);
+
+const deltaToBand = d => {
+  if(d<5)  return {color:"#fb923c",bg:"#231408",label:"Over-circulation (delta<5)",   approxRatio:1.8};
+  if(d<10) return {color:"#4ade80",bg:"#0a2318",label:"Balanced (delta 5-10)",         approxRatio:1.25};
+  if(d<15) return {color:"#86efac",bg:"#0a2015",label:"Mildly reduced (delta 10-15)",  approxRatio:0.9};
+  return           {color:"#38bdf8",bg:"#0c1f30",label:"Under-circulation (delta>15)",  approxRatio:0.6};
+};
+
+// ─── OPTIMISATION CHECKLIST ───────────────────────────────────────────────────
+const optimizeGroups = [
+  { cat:"Mechanical problem?", color:"#e879f9", icon:"!", items:[
+    {lbl:"High Qp/Qs: large shunt or aortic obstruction?", det:"Unexpectedly high Qp/Qs: (1) Sano shunt too large or unobstructed? Echo RV-PA. (2) Aortic arch obstruction/coarctation -> increased neoaortic afterload -> blood shunts to PA. Check BP difference arm/leg and echo aortic arch."},
+    {lbl:"Low Qp/Qs: shunt obstruction?", det:"Unexpectedly low Qp/Qs despite optimal ventilation: (1) Sano conduit obstruction (thrombosis, kinking, stenosis) -> echo RV-PA conduit. (2) High PVR due to lung problem. (3) RV dysfunction. Echo/catheter if in doubt."},
+  ]},
+  { cat:"Oxygen transport", color:"#f87171", icon:"o", items:[
+    {lbl:"Optimise Hb (target > 9.3 mmol/L / 15 g/dL)", det:"Target Hb >9.3 mmol/L (15 g/dL) post-Norwood, ~10 mmol/L (16 g/dL) until Glenn. Transfuse if Hb <7.5 mmol/L. Erythropoietin 200-300 IU/kg 3x/week if Hb 8.7-9.9 mmol/L. Oxygen-carrying capacity is critical in single ventricle physiology."},
+    {lbl:"SpvO2 / lung function (default 97%)", det:"Atelectasis, mucous plug or pneumonia reduces pulmonary venous saturation -> underestimation of Qp/Qs. Suction, recruitment manoeuvre, optimal PEEP, position change."},
+  ]},
+  { cat:"Ventilation", color:"#fb923c", icon:"~", items:[
+    {lbl:"FiO2 (target SaO2 75-85%)", det:"Reduce FiO2 -> PVR increases -> less Qp -> better systemic flow. Target SaO2 75-85%. Sub-ambient O2 in severe over-circulation."},
+    {lbl:"CO2 / FiCO2 (target pCO2 45-55 mmHg)", det:"Hypercapnia selectively increases PVR. Add CO2 to inspiratory gas or reduce minute volume in over-circulation. In under-circulation: target pCO2 35-40 mmHg."},
+    {lbl:"PEEP", det:"High PEEP -> increased mean airway pressure -> increased PVR -> lower Qp. But excessive PEEP -> reduced venous return -> lower CO. Start 4-6 cmH2O."},
+    {lbl:"Tidal volume / RR", det:"High Vt -> increased PVR. Low RR -> hypercapnia (useful in over-circulation). Adjust to Qp/Qs and capnography."},
+  ]},
+  { cat:"Vascular resistance", color:"#facc15", icon:"v", items:[
+    {lbl:"Reduce SVR in over-circulation", det:"Milrinone 0.3-0.8 ug/kg/min: reduced SVR + PVR + increased CO - favourable in over-circulation. Target MAP 45-55 mmHg."},
+    {lbl:"PVR management", det:"Use FiCO2, low FiO2 and high PEEP to raise PVR in over-circulation. Avoid NO and sildenafil in high Qp/Qs. In under-circulation: increase O2, lower pCO2."},
+  ]},
+  { cat:"O2 consumption (VO2)", color:"#4ade80", icon:"z", items:[
+    {lbl:"Sedation & analgesia", det:"Agitation strongly increases VO2 -> SvO2 falls. Adequate sedation substantially reduces O2 consumption."},
+    {lbl:"Temperature / fever", det:"Fever increases VO2 ~10% per degree C. Treat actively. Mild hypothermia (36C) may be considered."},
+    {lbl:"Handling / stimulation", det:"Minimise painful procedures. Bundle care. Every stress response acutely increases O2 consumption."},
+  ]},
+  { cat:"Cardiac output", color:"#a78bfa", icon:"H", items:[
+    {lbl:"Inotropes - note SVR effect!", det:"Milrinone -> increased CO + lower SVR: favourable in over-circulation.\nNoradrenaline -> increased CO + higher SVR: may raise Qp/Qs.\nEpinephrine -> strongly increased CO + strongly increased SVR: unfavourable in high Qp/Qs.\nChoose based on Qp/Qs and haemodynamics."},
+    {lbl:"Preload / filling (target CVP 8-12 mmHg)", det:"Low CVP -> reduced preload -> lower CO -> SvO2 falls. Careful filling: in single ventricle, overfilling is also dangerous (increased PAP)."},
+    {lbl:"Rhythm - sinus rhythm essential", det:"AV synchrony contributes ~20-30% to CO. JET or AV block significantly reduces CO. Treat actively: cooling, amiodarone, pacing. Target HR <120/min."},
+  ]},
+  { cat:"Anticoagulation", color:"#64748b", icon:"A", items:[
+    {lbl:"Follow local protocol", det:"Anticoagulation after Norwood/Sano is institution-dependent. Follow the local protocol of the Centre for Congenital Heart Disease. In all Sano patients, consider the risk of shunt thrombosis (incidence ~21% in literature)."},
+  ]},
+];
+
+// ─── DISCLAIMER MODAL ─────────────────────────────────────────────────────────
+function DisclaimerModal({ onAccept }) {
+  return (
+    <div style={{
+      position:"fixed", inset:0, zIndex:1000,
+      background:"rgba(2,8,16,0.97)",
+      display:"flex", alignItems:"center", justifyContent:"center",
+      padding:20,
+    }}>
+      <div style={{
+        maxWidth:480, width:"100%",
+        background:"#0f172a",
+        border:"2px solid #334155",
+        borderRadius:20,
+        padding:"28px 24px",
+        display:"flex", flexDirection:"column", gap:16,
+      }}>
+        {/* Logo + title */}
+        <div style={{display:"flex", alignItems:"center", gap:14}}>
+          <div style={{background:"white",borderRadius:8,padding:"5px 8px",flexShrink:0}}>
+            <img src={"data:image/png;base64,"+LOGO} style={{width:70,height:"auto"}} alt=""/>
+          </div>
+          <div>
+            <div style={{fontSize:10,color:"#475569",fontFamily:"monospace",textTransform:"uppercase",letterSpacing:"0.15em"}}>Version {VERSION}</div>
+            <div style={{fontSize:17,fontWeight:900,lineHeight:1.2}}>Van Leeuwen &amp; Van den Berg</div>
+            <div style={{fontSize:13,fontWeight:700,color:"#60a5fa"}}>Qp/Qs Guestimator&#8482;</div>
+          </div>
+        </div>
+
+        <div style={{height:1,background:"#1e293b"}}/>
+
+        {/* Disclaimer text */}
+        <div style={{fontSize:12,color:"#94a3b8",lineHeight:1.7}}>
+          <p style={{marginBottom:10,fontWeight:700,color:"#facc15",fontSize:13}}>
+            &#9888; Clinical Disclaimer &mdash; Please read before use
+          </p>
+          <p style={{marginBottom:8}}>
+            This tool provides a <b style={{color:"white"}}>physiological estimate</b> of the
+            pulmonary-to-systemic blood flow ratio (Qp/Qs) in patients with
+            hypoplastic left heart syndrome after Norwood/Sano palliation.
+          </p>
+          <p style={{marginBottom:8}}>
+            The name <b style={{color:"white"}}>&ldquo;Guestimator&rdquo;</b> is intentional.
+            Accurate Qp/Qs determination depends on many clinical and physiological
+            subtleties &mdash; measurement errors, assumptions about pulmonary venous
+            saturation, incomplete mixing, lung pathology, and more. This tool
+            simplifies a complex reality.
+          </p>
+          <p style={{marginBottom:8}}>
+            <b style={{color:"white"}}>This tool must never be used as the sole basis
+            for clinical decisions.</b> It is intended as a bedside thinking aid to
+            support &mdash; not replace &mdash; clinical judgement, echocardiography,
+            and multidisciplinary evaluation.
+          </p>
+          <p style={{fontSize:11,color:"#475569"}}>
+            This is version {VERSION} (beta). Developed at the Centre for Congenital
+            Heart Disease, Erasmus MC. Feedback welcome:&nbsp;
+            <a href={"mailto:"+EMAIL} style={{color:"#60a5fa"}}>{EMAIL}</a>
+          </p>
+        </div>
+
+        <div style={{height:1,background:"#1e293b"}}/>
+
+        {/* Accept button */}
+        <button
+          onClick={onAccept}
+          style={{
+            background:"linear-gradient(135deg,#1d4ed8,#2563eb)",
+            color:"white", border:"none", borderRadius:12,
+            padding:"14px 20px", fontSize:14, fontWeight:700,
+            cursor:"pointer", width:"100%",
+            boxShadow:"0 4px 20px #2563eb40",
+          }}
+        >
+          I understand &mdash; open the Guestimator
+        </button>
+        <div style={{fontSize:9,color:"#1e293b",textAlign:"center"}}>
+          By continuing you confirm you have read this disclaimer.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── COMPONENTS ───────────────────────────────────────────────────────────────
+function Logo(){
+  return <div style={{background:"white",borderRadius:10,padding:"6px 10px",display:"flex",flexDirection:"column",alignItems:"center",gap:2,boxShadow:"0 2px 16px #00000070",flexShrink:0,maxWidth:110}}>
+    <img src={"data:image/png;base64,"+LOGO} style={{width:90,height:"auto"}} alt="Centre for Congenital Heart Disease"/>
+  </div>;
+}
+
+function Gauge({ratio}){
+  const zone=getZone(ratio);
+  const pct=ratio===null?null:clamp((ratio-0.3)/2.4,0,1);
+  const R=80,cx=100,cy=100,rad=d=>d*Math.PI/180;
+  const stops=[[-135,-90,"#38bdf8"],[-90,-75,"#7dd3fc"],[-75,-60,"#86efac"],[-60,0,"#4ade80"],[0,45,"#facc15"],[45,90,"#fb923c"],[90,135,"#f87171"]];
+  const arc=(f,t,r=R)=>{const s={x:cx+r*Math.cos(rad(f)),y:cy+r*Math.sin(rad(f))},e={x:cx+r*Math.cos(rad(t)),y:cy+r*Math.sin(rad(t))};return `M ${s.x} ${s.y} A ${r} ${r} 0 ${Math.abs(t-f)>180?1:0} 1 ${e.x} ${e.y}`;};
+  const na=pct!==null?-135+pct*270-90:null;
+  return <svg viewBox="0 0 200 130" style={{width:"100%",maxWidth:260,margin:"0 auto",display:"block"}}>
+    {stops.map(([f,t,c],i)=><path key={i} d={arc(f,t)} stroke={c} strokeWidth="12" fill="none" strokeLinecap="round" opacity="0.2"/>)}
+    {pct!==null&&<path d={arc(-135,-135+pct*270)} stroke={zone?.color||"#64748b"} strokeWidth="12" fill="none" strokeLinecap="round" opacity="0.9"/>}
+    {[0.5,1.0,1.5,2.0,2.5].map(v=>{const p=clamp((v-0.3)/2.4,0,1),a=-135+p*270,ri=R-17;return <text key={v} x={cx+ri*Math.cos(rad(a))} y={cy+ri*Math.sin(rad(a))} textAnchor="middle" dominantBaseline="middle" fontSize="9" fill="#64748b" fontFamily="monospace">{v.toFixed(1)}</text>;})}
+    {na!==null&&<><line x1={cx} y1={cy} x2={cx+(R-20)*Math.cos(rad(na))} y2={cy+(R-20)*Math.sin(rad(na))} stroke={zone?.color||"#94a3b8"} strokeWidth="3" strokeLinecap="round"/><circle cx={cx} cy={cy} r="6" fill={zone?.color||"#94a3b8"}/><circle cx={cx} cy={cy} r="3" fill="#0f172a"/></>}
+  </svg>;
+}
+
+function NumInput({label,sub,value,onChange,min,max,step=1,unit,accent}){
+  const [f,setF]=useState(false);
+  const pct=((value-min)/(max-min))*100;
+  return <div style={{background:f?"#1a2744":"#0f172a",border:`2px solid ${f?accent:"#1e293b"}`,borderRadius:16,padding:"14px 16px",transition:"all 0.15s"}}>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+      <div>
+        <div style={{fontSize:11,fontWeight:700,letterSpacing:"0.12em",color:accent,fontFamily:"monospace",textTransform:"uppercase"}}>{label}</div>
+        {sub&&<div style={{fontSize:10,color:"#475569",marginTop:1}}>{sub}</div>}
+      </div>
+      <div style={{display:"flex",alignItems:"baseline",gap:6}}>
+        <input type="number" value={value} min={min} max={max} step={step} onFocus={()=>setF(true)} onBlur={()=>setF(false)}
+          onChange={e=>{const v=parseFloat(e.target.value);if(!isNaN(v))onChange(clamp(v,min,max));}}
+          style={{background:"transparent",border:"none",outline:"none",color:"white",fontSize:36,fontWeight:800,fontFamily:"monospace",width:value>=100?82:66,textAlign:"right"}}/>
+        <span style={{fontSize:15,color:"#475569",fontFamily:"monospace"}}>{unit}</span>
+      </div>
+    </div>
+    <div style={{position:"relative",height:6,borderRadius:3,background:"#1e293b"}}>
+      <div style={{position:"absolute",left:0,top:0,height:"100%",width:`${pct}%`,borderRadius:3,background:accent,opacity:0.7,transition:"width 0.1s"}}/>
+      <input type="range" min={min} max={max} step={step} value={value} onChange={e=>onChange(parseFloat(e.target.value))} style={{position:"absolute",inset:0,width:"100%",opacity:0,height:"100%",margin:0}}/>
+    </div>
+    <div style={{display:"flex",justifyContent:"space-between",fontSize:9,color:"#1e293b",fontFamily:"monospace",marginTop:3}}><span>{min}</span><span>{max}</span></div>
+  </div>;
+}
+
+function StatBox({label,value,sub}){
+  return <div style={{background:"#0f172a",border:"1px solid #1e293b",borderRadius:12,padding:"10px 12px"}}>
+    <div style={{fontSize:9,color:"#475569",fontFamily:"monospace",textTransform:"uppercase",letterSpacing:"0.1em"}}>{label}</div>
+    <div style={{fontSize:20,fontWeight:700,fontFamily:"monospace",color:"white",marginTop:2}}>{value}</div>
+    <div style={{fontSize:9,color:"#334155",marginTop:1}}>{sub}</div>
+  </div>;
+}
+
+// ─── O2 TAB ───────────────────────────────────────────────────────────────────
+function O2Tab(){
+  const [sao2,set1]=useState(80);
+  const [svo2,set2]=useState(55);
+  const [spvo2,set3]=useState(97);
+  const [hb,setHb]=useState(8.7);
+  const [showHb,setShowHb]=useState(false);
+  const denom=spvo2-sao2;
+  const ratio=denom>0?(sao2-svo2)/denom:null;
+  const zone=getZone(ratio);
+  const avd=sao2-svo2;
+  const o2ef=avd>0?(sao2/avd).toFixed(1):"--";
+  const o2er=sao2>0?Math.round((sao2-svo2)/sao2*100):null;
+  const lact=ratio===null?null:ratio<1.0?{t:"Lactate expected ~3.0 mmol/L (elevated)",c:"#f87171"}:ratio<2.0?{t:"Lactate expected ~2.4 mmol/L (favourable)",c:"#4ade80"}:{t:"Lactate expected ~2.3 mmol/L",c:"#facc15"};
+
+  return <>
+    <div style={{margin:"14px 0",background:zone?zone.bg:"#0f172a",border:`2px solid ${zone?zone.color+"50":"#1e293b"}`,borderRadius:20,padding:"16px 20px 14px",transition:"all 0.4s"}}>
+      <Gauge ratio={ratio}/>
+      <div style={{textAlign:"center",marginTop:-2}}>
+        <div style={{fontSize:60,fontWeight:900,fontFamily:"monospace",color:zone?zone.color:"#334155",lineHeight:1.05,letterSpacing:"-0.03em"}}>{ratio!==null?ratio.toFixed(2):"--"}</div>
+        <div style={{fontSize:14,fontWeight:600,color:zone?zone.color:"#475569",marginTop:2}}>{zone?zone.label:"Enter values below"}</div>
+      </div>
+      {zone&&<div style={{marginTop:12,background:"#00000030",borderRadius:10,padding:"10px 12px",fontSize:12,color:"#94a3b8",lineHeight:1.55,borderLeft:`3px solid ${zone.color}60`}}>{zone.advice}</div>}
+      {lact&&<div style={{marginTop:8,background:"#00000020",borderRadius:8,padding:"7px 12px",fontSize:11,color:lact.c,fontFamily:"monospace"}}>{lact.t}</div>}
+    </div>
+    <div style={{display:"flex",flexDirection:"column",gap:10}}>
+      <NumInput label="SaO2" sub="Arterial line" value={sao2} onChange={set1} min={50} max={100} unit="%" accent="#60a5fa"/>
+      <NumInput label="SvO2" sub="CVL -- SVC saturation" value={svo2} onChange={set2} min={20} max={95} unit="%" accent="#a78bfa"/>
+      <NumInput label="SpvO2" sub="Assumed pulmonary venous saturation" value={spvo2} onChange={set3} min={85} max={100} unit="%" accent="#34d399"/>
+    </div>
+    <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginTop:10}}>
+      <StatBox label="O2 Extraction" value={o2er!==null?`${o2er}%`:"--"} sub={o2er>40?"Elevated":o2er<20?"Low":"Normal"}/>
+      <StatBox label="AVD (SaO2-SvO2)" value={`${avd}%`} sub="Arterio-venous"/>
+      <StatBox label="O2 Excess Factor" value={o2ef} sub="SaO2/AVD (target >3)"/>
+    </div>
+    <button onClick={()=>setShowHb(!showHb)} style={{marginTop:12,background:"transparent",border:"1px solid #1e293b",borderRadius:10,color:"#475569",fontSize:11,fontFamily:"monospace",padding:"8px 14px",cursor:"pointer",width:"100%",textAlign:"left"}}>
+      {showHb?"v Hide":"&#9658; Show"} CaO2/CvO2 calculation (enter Hb)
+    </button>
+    {showHb&&<div style={{marginTop:10,display:"flex",flexDirection:"column",gap:10}}>
+      <NumInput label="Hb" sub="Haemoglobin (target > 9.3 mmol/L / 15 g/dL)" value={hb} onChange={setHb} min={2} max={14} step={0.1} unit="mmol/L" accent="#fbbf24"/>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+        <StatBox label="CaO2" value={(hb*4*sao2/100).toFixed(1)} sub="mmol O2/L arterial"/>
+        <StatBox label="CvO2" value={(hb*4*svo2/100).toFixed(1)} sub="mmol O2/L venous"/>
+      </div>
+    </div>}
+    <div style={{marginTop:12,background:"#0a0f1a",border:"1px solid #1e293b",borderRadius:14,padding:"12px 16px"}}>
+      <div style={{fontSize:10,color:"#334155",fontFamily:"monospace",textTransform:"uppercase",letterSpacing:"0.12em",marginBottom:10}}>Reference values &mdash; Photiadis EJCTS 2006</div>
+      {[["< 0.7","#38bdf8","Under-circulation &bull; lactate ~3.0"],["0.7-0.8","#7dd3fc","Mildly reduced"],["0.8-1.0","#86efac","Low-normal"],["1.0-1.5","#4ade80","Optimal &bull; lactate ~2.4 (survivors)"],["1.5-2.0","#facc15","Mildly elevated"],["> 2.0","#fb923c","Over-circulation"]].map(([r,c,l],i)=>(
+        <div key={i} style={{display:"flex",gap:10,alignItems:"center",marginBottom:7}}>
+          <div style={{width:7,height:7,borderRadius:"50%",background:c,flexShrink:0}}/>
+          <span style={{fontSize:11,fontWeight:700,color:c,fontFamily:"monospace",minWidth:58}}>{r}</span>
+          <span style={{fontSize:11,color:"#475569"}} dangerouslySetInnerHTML={{__html:l}}/>
+        </div>
+      ))}
+      <div style={{marginTop:8,fontSize:9,color:"#334155",fontStyle:"italic"}}>Target MAP 45-55 mmHg &bull; HR &lt; 120/min &bull; SaO2 75-85%</div>
+    </div>
+  </>;
+}
+
+// ─── CO2 TAB ──────────────────────────────────────────────────────────────────
+function CO2Tab(){
+  const [paco2,setPa]=useState(45);
+  const [petco2,setPet]=useState(35);
+  const [pvco2,setPv]=useState(46);
+  const [useFull,setUseFull]=useState(false);
+  const delta=paco2-petco2;
+  const band=deltaToBand(delta>0?delta:0.1);
+  const ratioFull=(paco2-petco2)>0?(paco2-pvco2)/(paco2-petco2):null;
+  const displayRatio=useFull?ratioFull:band.approxRatio;
+  const zone=useFull?getZone(ratioFull):null;
+  const cardColor=useFull?(zone?.color||"#64748b"):band.color;
+  const cardBg=useFull?(zone?.bg||"#0f172a"):band.bg;
+  const cardLabel=useFull?(zone?.label||"--"):band.label;
+  const ratioStr=displayRatio!==null&&!isNaN(displayRatio)?displayRatio.toFixed(2):"--";
+  return <>
+    <div style={{marginTop:14,background:"#0f172a",border:"1px solid #1e293b",borderRadius:14,padding:"12px 14px"}}>
+      <div style={{fontSize:10,color:"#60a5fa",fontFamily:"monospace",textTransform:"uppercase",letterSpacing:"0.12em",marginBottom:6}}>Principle</div>
+      <div style={{fontSize:11,color:"#94a3b8",lineHeight:1.6}}>
+        High pulmonary flow (Qp high) &#8594; efficient CO2 exchange &#8594; <b style={{color:"white"}}>small delta CO2</b>.<br/>
+        Low pulmonary flow (Qp low) &#8594; poor exchange &#8594; <b style={{color:"white"}}>large delta CO2</b>.
+      </div>
+      <div style={{marginTop:8,background:"#1e293b",borderRadius:8,padding:"8px 12px",fontFamily:"monospace",fontSize:11,color:"#60a5fa",textAlign:"center"}}>
+        {useFull?"Qp/Qs = (PaCO2 - PvCO2) / (PaCO2 - PetCO2)":"delta CO2 = PaCO2 - PetCO2  &#8594;  Qp/Qs (approximation)"}
+      </div>
+    </div>
+    <div style={{margin:"12px 0",background:cardBg,border:`2px solid ${cardColor}50`,borderRadius:20,padding:"16px 20px 14px",transition:"all 0.4s"}}>
+      <Gauge ratio={displayRatio}/>
+      <div style={{textAlign:"center",marginTop:-2}}>
+        <div style={{fontSize:60,fontWeight:900,fontFamily:"monospace",color:cardColor,lineHeight:1.05,letterSpacing:"-0.03em"}}>{ratioStr}</div>
+        <div style={{fontSize:14,fontWeight:600,color:cardColor,marginTop:2}}>{cardLabel}</div>
+        {!useFull&&<div style={{fontSize:10,color:"#64748b",marginTop:4,fontStyle:"italic"}}>Approximation based on delta CO2 only &mdash; not exact</div>}
+      </div>
+      <div style={{marginTop:12,background:"#00000030",borderRadius:10,padding:"10px 12px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+        <div>
+          <div style={{fontSize:10,color:"#64748b",fontFamily:"monospace",textTransform:"uppercase"}}>delta CO2</div>
+          <div style={{fontSize:40,fontWeight:900,fontFamily:"monospace",color:cardColor}}>{delta.toFixed(1)}</div>
+          <div style={{fontSize:10,color:"#64748b"}}>mmHg</div>
+        </div>
+        <div style={{fontSize:11,color:"#94a3b8",maxWidth:190,lineHeight:1.5}}>
+          {delta<5&&"Delta <5 mmHg: high pulmonary flow (over-circulation)"}
+          {delta>=5&&delta<10&&"Delta 5-10 mmHg: balanced pulmonary flow"}
+          {delta>=10&&delta<15&&"Delta 10-15 mmHg: mildly reduced pulmonary flow"}
+          {delta>=15&&"Delta >15 mmHg: low pulmonary flow (under-circulation)"}
+        </div>
+      </div>
+    </div>
+    <div style={{display:"flex",flexDirection:"column",gap:10}}>
+      <NumInput label="PaCO2" sub="Arterial blood gas" value={paco2} onChange={setPa} min={20} max={80} unit="mmHg" accent="#f97316"/>
+      <NumInput label="PetCO2" sub="Capnography (end-tidal)" value={petco2} onChange={setPet} min={10} max={70} unit="mmHg" accent="#fb923c"/>
+    </div>
+    <button onClick={()=>setUseFull(!useFull)} style={{marginTop:12,background:useFull?"#1e3a5f":"transparent",border:`1px solid ${useFull?"#60a5fa":"#1e293b"}`,borderRadius:10,color:useFull?"#60a5fa":"#475569",fontSize:11,fontFamily:"monospace",padding:"8px 14px",cursor:"pointer",width:"100%",textAlign:"left",transition:"all 0.2s"}}>
+      {useFull?"v Full formula active (CVL available)":"&#9658; Activate full formula (CVL available - enter PvCO2)"}
+    </button>
+    {useFull&&<div style={{marginTop:10}}><NumInput label="PvCO2" sub="CVL -- mixed venous blood gas" value={pvco2} onChange={setPv} min={30} max={80} unit="mmHg" accent="#a78bfa"/></div>}
+    <div style={{marginTop:12,background:"#0a0f1a",border:"1px solid #1e293b",borderRadius:14,padding:"12px 16px"}}>
+      <div style={{fontSize:10,color:"#334155",fontFamily:"monospace",textTransform:"uppercase",letterSpacing:"0.12em",marginBottom:10}}>delta CO2 reference (approximation)</div>
+      {[["<5 mmHg","#fb923c","Qp/Qs > 1.5 -- over-circulation"],["5-10 mmHg","#4ade80","Qp/Qs 1.0-1.5 -- balanced"],["10-15 mmHg","#86efac","Qp/Qs 0.8-1.0 -- mildly reduced"],[">15 mmHg","#38bdf8","Qp/Qs < 0.8 -- under-circulation"]].map(([r,c,l],i)=>(
+        <div key={i} style={{display:"flex",gap:10,alignItems:"center",marginBottom:7}}>
+          <div style={{width:7,height:7,borderRadius:"50%",background:c,flexShrink:0}}/>
+          <span style={{fontSize:11,fontWeight:700,color:c,fontFamily:"monospace",minWidth:70}}>{r}</span>
+          <span style={{fontSize:11,color:"#475569"}}>{l}</span>
+        </div>
+      ))}
+      <div style={{marginTop:8,fontSize:9,color:"#475569",fontStyle:"italic",lineHeight:1.6}}>
+        Warning: lung pathology and ventilator settings affect delta CO2 independently of Qp/Qs.<br/>
+        Always combine with O2 method where possible. Ref: Bhatt et al., Jobes et al., Tremper 1981.
+      </div>
+    </div>
+  </>;
+}
+
+// ─── OPTIMISE TAB ─────────────────────────────────────────────────────────────
+function OptimiseTab(){
+  const [open,setOpen]=useState(null);
+  const [chk,setChk]=useState({});
+  const tot=optimizeGroups.flatMap(g=>g.items).length;
+  const done=Object.values(chk).filter(Boolean).length;
+  return <div style={{marginTop:16,background:"#0a0f1a",border:"1px solid #1e293b",borderRadius:16,overflow:"hidden"}}>
+    <div style={{padding:"14px 16px",borderBottom:"1px solid #1e293b",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+      <div>
+        <div style={{fontSize:11,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.12em",fontFamily:"monospace"}}>Optimisation checklist</div>
+        <div style={{fontSize:10,color:"#334155",marginTop:2}}>Mechanical first &mdash; then physiological</div>
+      </div>
+      <div style={{display:"flex",alignItems:"center",gap:8}}>
+        <span style={{fontSize:12,fontFamily:"monospace",color:done===tot?"#4ade80":"#475569"}}>{done}/{tot}</span>
+        <div style={{width:36,height:6,borderRadius:3,background:"#1e293b",overflow:"hidden"}}><div style={{width:`${(done/tot)*100}%`,height:"100%",background:"#4ade80",transition:"width 0.3s"}}/></div>
+      </div>
+    </div>
+    {optimizeGroups.map((g,gi)=>(
+      <div key={gi}>
+        <div style={{padding:"10px 16px 6px",fontSize:10,fontWeight:700,color:g.color,textTransform:"uppercase",letterSpacing:"0.14em",fontFamily:"monospace",borderTop:gi>0?"1px solid #1e293b":"none",display:"flex",alignItems:"center",gap:6}}>
+          <span style={{fontSize:14,fontWeight:900}}>{g.icon}</span><span>{g.cat}</span>
+        </div>
+        {g.items.map((item,ii)=>{
+          const k=`${gi}-${ii}`,isO=open===k,isDone=chk[k];
+          return <div key={ii} style={{borderTop:"1px solid #0f172a"}}>
+            <div onClick={()=>setOpen(isO?null:k)} style={{display:"flex",alignItems:"center",gap:12,padding:"11px 16px",cursor:"pointer",background:isO?"#0f172a":"transparent",userSelect:"none"}}>
+              <div onClick={e=>{e.stopPropagation();setChk(c=>({...c,[k]:!c[k]}));}} style={{width:20,height:20,borderRadius:5,flexShrink:0,border:`2px solid ${isDone?g.color:"#1e293b"}`,background:isDone?g.color+"25":"transparent",display:"flex",alignItems:"center",justifyContent:"center",transition:"all 0.15s"}}>
+                {isDone&&<span style={{fontSize:12,color:g.color,lineHeight:1}}>v</span>}
+              </div>
+              <span style={{flex:1,fontSize:13,fontWeight:600,lineHeight:1.3,color:isDone?"#475569":"white",textDecoration:isDone?"line-through":"none"}}>{item.lbl}</span>
+              <span style={{fontSize:11,color:"#334155",flexShrink:0}}>{isO?"^":"v"}</span>
+            </div>
+            {isO&&<div style={{margin:"0 16px 10px 48px",padding:"10px 12px",fontSize:12,color:"#94a3b8",lineHeight:1.65,background:"#070d17",borderLeft:`3px solid ${g.color}50`,borderRadius:8,whiteSpace:"pre-line"}}>{item.det}</div>}
+          </div>;
+        })}
+      </div>
+    ))}
+  </div>;
+}
+
+// ─── MAIN APP ─────────────────────────────────────────────────────────────────
+function App(){
+  const [accepted,setAccepted]=useState(false);
+  const [tab,setTab]=useState("o2");
+
+  if(!accepted) return <DisclaimerModal onAccept={()=>setAccepted(true)}/>;
+
+  return <div style={{minHeight:"100vh",background:"radial-gradient(ellipse at top, #0f1f35 0%, #020810 60%)",color:"white",fontFamily:"system-ui,-apple-system,sans-serif",paddingBottom:48}}>
+    <div style={{maxWidth:460,margin:"0 auto",padding:"0 16px"}}>
+
+      {/* Header */}
+      <div style={{paddingTop:24,paddingBottom:16,borderBottom:"1px solid #1e293b"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:12}}>
+          <div style={{flex:1}}>
+            <div style={{fontSize:9,letterSpacing:"0.18em",color:"#334155",fontFamily:"monospace",textTransform:"uppercase",marginBottom:4}}>HLHS &bull; Norwood / Sano &bull; Fick</div>
+            <h1 style={{fontSize:19,fontWeight:900,margin:0,letterSpacing:"-0.02em",lineHeight:1.2}}>Van Leeuwen &amp; Van den Berg</h1>
+            <div style={{fontSize:14,fontWeight:700,color:"#60a5fa",marginTop:2}}>Qp/Qs Guestimator&#8482;</div>
+            <div style={{fontSize:9,color:"#1e3a5f",fontFamily:"monospace",marginTop:3,fontStyle:"italic"}}>"We estimate, but scientifically"</div>
+          </div>
+          <Logo/>
+        </div>
+        {/* Version + links */}
+        <div style={{display:"flex",gap:12,marginTop:10,alignItems:"center",flexWrap:"wrap"}}>
+          <span style={{fontSize:9,color:"#334155",fontFamily:"monospace",background:"#0f172a",border:"1px solid #1e293b",borderRadius:6,padding:"2px 7px"}}>v{VERSION} beta</span>
+          <a href={"mailto:"+EMAIL} style={{fontSize:9,color:"#475569",fontFamily:"monospace",textDecoration:"none"}}>&#9993; feedback</a>
+          <a href={GITHUB} target="_blank" rel="noreferrer" style={{fontSize:9,color:"#475569",fontFamily:"monospace",textDecoration:"none"}}>&#128279; GitHub</a>
+          <span style={{fontSize:9,color:"#1e293b",fontFamily:"monospace",marginLeft:"auto"}}>Centre for Congenital Heart Disease</span>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div style={{display:"flex",gap:4,marginTop:14,background:"#0f172a",borderRadius:12,padding:4}}>
+        {[["o2","O2 method"],["co2","CO2 method"],["opt","Optimisation"]].map(([t,l])=>(
+          <button key={t} onClick={()=>setTab(t)} style={{flex:1,padding:"8px 0",borderRadius:9,border:"none",cursor:"pointer",fontFamily:"system-ui,sans-serif",fontSize:11,fontWeight:600,background:tab===t?"#1e293b":"transparent",color:tab===t?"white":"#475569",transition:"all 0.15s"}}>{l}</button>
+        ))}
+      </div>
+
+      {tab==="o2"&&<O2Tab/>}
+      {tab==="co2"&&<CO2Tab/>}
+      {tab==="opt"&&<OptimiseTab/>}
+
+      {/* Footer */}
+      <div style={{marginTop:14,fontSize:9,color:"#1e293b",textAlign:"center",lineHeight:1.7}}>
+        O2 method: SpaO2 = SaO2 (complete mixing, Sano = RV&#8594;PA). SpvO2 assumed 97%.<br/>
+        CO2 method: approximation &mdash; Tremper 1981, Bhatt et al., Photiadis EJCTS 2006.<br/>
+        <b>Not for standalone clinical decision-making.</b> This is a guestimator.<br/>
+        &copy; Centre for Congenital Heart Disease &bull; <a href={"mailto:"+EMAIL} style={{color:"#334155"}}>{EMAIL}</a>
+      </div>
+    </div>
+  </div>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
